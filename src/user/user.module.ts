@@ -21,7 +21,7 @@ import { tbUserProfile } from './entities/tbUserProfile';
     ])
     , ScheduleModule.forRoot(),
     JwtModule.register({
-      secret: 'REMOVED',
+      secret: process.env.JWT_SECRET || 'dev-only-change-me',
     })
   ],
   controllers: [

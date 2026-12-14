@@ -6,22 +6,18 @@ import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
-    //ConfigModule.forRoot({ "envFilePath": '._develop.env' }),
-    // TypeOrmModule.forRoot(ormconfig),
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot({
       type: 'mysql',
-
-      host: `localhost`,
-      port: 3306,
-      username: `root`,
-
-      password: `REMOVED`,
-      database: `intern_db`,
+      host: process.env.DATABASE_HOST || 'localhost',
+      port: Number(process.env.DATABASE_PORT) || 3306,
+      username: process.env.DATABASE_USER || 'root',
+      password: process.env.DATABASE_PASSWORD || '',
+      database: process.env.DATABASE_NAME || 'intern_db',
       autoLoadEntities: true,
       synchronize: true,
     }),
     UserModule,
-
   ]
 })
 

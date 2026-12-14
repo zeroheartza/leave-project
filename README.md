@@ -1,73 +1,65 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo_text.svg" width="320" alt="Nest Logo" /></a>
-</p>
+# Leave Management API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+![NestJS](https://img.shields.io/badge/NestJS-7-E0234E?logo=nestjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![TypeORM](https://img.shields.io/badge/TypeORM-MySQL-4479A1?logo=mysql&logoColor=white)
+![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens)
+![Swagger](https://img.shields.io/badge/Docs-Swagger-85EA2D?logo=swagger&logoColor=black)
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+REST API ระบบลางานสำหรับองค์กร: พนักงานยื่นใบลา ผู้ดูแลจัดการผู้ใช้และดูประวัติการทำรายการ
+สร้างด้วย NestJS + TypeORM (MySQL) ล็อกอินด้วย JWT และแยกสิทธิ์ตามตำแหน่ง
 
-## Description
+## ฟีเจอร์
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **ล็อกอิน / ล็อกเอาต์** ด้วยอีเมลและรหัสผ่าน (เก็บแบบ hash ด้วย bcrypt) ได้ JWT กลับไป
+- **แยกสิทธิ์ 4 ระดับ:** Staff, Supervisor, HR Administrator, Administrator
+- **จัดการผู้ใช้ (Admin):** สร้าง แก้ไข ลบ ดูโปรไฟล์พนักงาน
+- **ใบลา:** ยื่นใบลา ดูประเภทการลา ดูใบลาของพนักงาน
+- **Log การทำรายการ:** ดู log ทั้งหมดหรือรายคน (เฉพาะ Administrator)
+- **เอกสาร API อัตโนมัติ** ด้วย Swagger ที่ `/api`
 
-## Installation
+## โครงสร้าง
 
-```bash
-$ npm install
+```
+src/
+├── main.ts                 # bootstrap + Swagger + CORS
+├── app.module.ts           # TypeORM (MySQL) อ่านค่าจาก .env
+├── core/enum.ts            # role ของผู้ใช้
+└── user/
+    ├── controller/         # admin.controller.ts, alluser.controller.ts
+    ├── service/            # business logic (AdminService extends UserService)
+    ├── dto/                # validation ด้วย class-validator
+    └── entities/           # tbUser, tbUserProfile, tbLeave, tbLog
 ```
 
-## Running the app
+## Endpoints หลัก
+
+| Method | Path | คำอธิบาย |
+|---|---|---|
+| POST | `/allusers/login` | ล็อกอิน รับ JWT |
+| POST | `/allusers/user` | ข้อมูลผู้ใช้จาก token |
+| POST | `/allusers/logout` | ล็อกเอาต์ |
+| GET | `/allusers/getTypeLeave` | ประเภทการลา |
+| POST | `/admin/createUser` | สร้างผู้ใช้ (ต้องเป็น admin) |
+| POST | `/admin/editUser` / `/admin/deleteUser` | แก้ไข / ลบผู้ใช้ |
+| POST | `/admin/addLeave` | ยื่นใบลา |
+| GET | `/admin/getUserleave` | ใบลาทั้งหมด |
+| POST | `/admin/getLogAll` / `/admin/getLogId` | ดู log (เฉพาะ Administrator) |
+
+ดูรายการทั้งหมดได้ที่ Swagger UI: `http://localhost:8000/api`
+
+## วิธีรัน
+
+ต้องมี Node.js และ MySQL
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+npm install
+cp .env.example .env     # แล้วใส่รหัส DB และ JWT_SECRET ของคุณ
+npm run start:dev
 ```
 
-## Test
+TypeORM เปิด `synchronize: true` ไว้ ตารางจะถูกสร้างให้อัตโนมัติตอนรันครั้งแรก
 
-```bash
-# unit tests
-$ npm run test
+## ที่มา
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
+โปรเจกต์ฝึกงานปี 2021 ฝึกออกแบบ REST API ด้วย NestJS ตั้งแต่ auth, role-based access ไปจนถึง ORM
